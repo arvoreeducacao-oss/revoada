@@ -119,8 +119,21 @@ Below 768px, and on a phone lying down (up to 500px tall, with touch), Revoada h
 - What does not fit in the bar (camera, sounds, games, wellness, spatial sound) is in **Mais**. The settings open as a list, and each item is a screen.
 - Someone in a room always sees the call. When another screen covers the room, a strip at the top shows the room, who is in it, the microphone and the leave button.
 - The safe corners of the device (`env(safe-area-inset-*)`) count at the top, in the composer and in the bar. Text fields go to 16px, because below that Safari zooms in on focus. The fields at the bottom of the screen move up with the keyboard (`lib/keyboard.ts`), and the page does not scroll.
+- Holding a finger selects nothing on the phone, except what people copy: the text of a message, a card, the bio and the e-mail of a profile, a key and the text fields. Safari only obeys `-webkit-user-select`.
 - The background is the same on every screen (`--rv-quiet`), equal to the color the page tells the device, so the edge does not change color. The page goes to the edge of the device, and says so to an app that opens it (`<meta name="tools-app" content="edge-to-edge">`, in the web build).
 - The screen sharing button only appears when the browser offers screen capture (`getDisplayMedia`), which neither iOS nor Android does.
+
+## The bottom bar of a phone app
+
+A phone app that opens Revoada in a page of its own can draw the bottom bar with a piece of the system, such as the glass bar of iOS 26. Revoada names the places and the app draws them. The contract is in [`docs/pages.md` of Apiário](https://github.com/arvoreeducacao-oss/apiario/blob/main/docs/pages.md#the-bottom-bar).
+
+- When the page starts with `window.toolsAppBar` in version 2 or later, it asks for the bar with `show` and never draws its own. In an ordinary browser, on Android and in an older app, the bar of the page stays.
+- The places are **Sala**, **Conversas** with the count of what was not read, and **Mais** inside the room. The button to join the room stays on the page, above the bar.
+- The round button is the microphone inside the room, with a crossed icon when it is off, and the search outside it.
+- A dialog, a menu, a channel or the talk of the room hides the bar, and closing it brings the bar back. The room keeps its place meanwhile, so nobody moves behind the sheet.
+- `--tools-app-foot`, which the app sets, says how much of the foot the bar covers.
+
+The code is in `lib/app-bar.ts`, and the test is `node scripts/e2e/phone-bar.mjs`.
 
 ## The call in sight outside Revoada
 

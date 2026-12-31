@@ -8,6 +8,7 @@ import { AnimatePresence } from "../components/Motion";
 import type { SettingsTab } from "../components/Settings";
 import { Soundboard } from "../components/Soundboard";
 import { markChannelSeen, openChannel, storage } from "../lib/api";
+import { appDrawsBar } from "../lib/app-bar";
 import { backToRoom, enterBubble, enterRoom, firstName, openBubble, roomTitle, setBubbleLocked, watchesRoom } from "../lib/bubbles";
 import { gameStore, useGameStore } from "../lib/game-store";
 import { keyProps, useCommands } from "../lib/keys";
@@ -320,7 +321,7 @@ export const RoomShell = ({ platform, board, settingsOpen, onCloseSettings, onOp
     goToRoom();
   };
   return (
-    <div className={["rv", `platform-${platform}`, phone && "phone", side && "with-side", inRoomView && "in-room", showDock && "with-dock"].filter(Boolean).join(" ")}>
+    <div className={["rv", `platform-${platform}`, phone && "phone", side && "with-side", inRoomView && "in-room", showDock && "with-dock", phone && appDrawsBar() && "app-bar", here && "in-call"].filter(Boolean).join(" ")}>
       <span className="sr-only" role="status">{said}</span>
       <Backdrop url={cover} seats={scene.seats} />
       {(!phone || listOpen) && <Rail scene={scene} onRoom={goToRoom} onPick={() => setListOpen(false)} onSearch={onOpenSwitcher} onOpenSettings={() => onOpenSettings()} />}
@@ -331,7 +332,7 @@ export const RoomShell = ({ platform, board, settingsOpen, onCloseSettings, onOp
       {!phone && <CallBar scene={scene} music={music} musicOpen={inRoomView && roomSide === "music"} onMusic={() => { if (inRoomView) toggleMusic(); else { goToRoom(); showSide("music"); } }} more={more} />}
       {phone && inRoomView && !listOpen && !roomSide && !picked && !centre && (roomId || !scene.ready) && <LastMessage channelId={roomId} onOpen={() => showSide("talk")} />}
       {phone && here && roomCovered && <PhoneCall scene={scene} title={title} hint={hint} live={live} clock={clock} onOpen={showRoom} />}
-      {showDock && <PhoneDock scene={scene} music={music} onMusic={() => showSide("music")} more={more} tab={listOpen ? "talks" : "room"} unread={talksUnread} onTab={(tab) => (tab === "talks" ? setListOpen(true) : goToRoom())} />}
+      {showDock && <PhoneDock scene={scene} music={music} covered={!listOpen && roomSide !== null && room !== null} onMusic={() => showSide("music")} onSearch={onOpenSwitcher} more={more} tab={listOpen ? "talks" : "room"} unread={talksUnread} onTab={(tab) => (tab === "talks" ? setListOpen(true) : goToRoom())} />}
       {state.status === "reconnecting" && <div className="reconnect-bar" role="status" aria-label="Reconectando" data-testid="reconnect-bar" />}
       {storeOpen && <GameStore live={game.live} onPick={pickGame} onClose={gameStore.close} />}
       {board.open && here && <Soundboard channelId={roomId} origin={board.origin} onClose={() => board.set(false)} />}
