@@ -174,6 +174,8 @@ try {
   await web.getByTestId("tab-more").tap();
   await web.getByTestId("more-menu").waitFor();
   await lensRests("more");
+  const micUnderMore = await web.getByTestId("toggle-mic").boundingBox();
+  expect("nothing moves behind More", micUnderMore.y === pageMic.y, { pageMic, micUnderMore });
   expect("the tap that opens More chooses nothing inside it", (await web.locator(".rv-more.panel-list").count()) === 1);
   await web.touchscreen.tap(195, 60);
   await web.getByTestId("more-menu").waitFor({ state: "detached" });
