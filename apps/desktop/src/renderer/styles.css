@@ -14,7 +14,7 @@
   --scroll-thin: #55524a; --scroll-auto: #55524a; --switch-off: #3a3832; --slider-track: #3a3832; --slider-fill: #f2f0e9; --radius-sm: 8px; --radius-md: 12px; --radius: 12px;
   --menu-radius: 22px; --shadow-low: 0 1px 4px rgba(0, 0, 0, .14); --shadow-high: 0 24px 60px rgb(0 0 0 / .42); --shadow-border: 0 0 0 1px rgba(255, 255, 255, .08);
   --menu-shadow: 0 0 0 1px #2a2823, 0 24px 60px rgb(0 0 0 / .42); --sidebar-w: 338px; --members-w: 268px; --header-h: 49px; --panel-gap: 10px; --xs: 10px; --msg-x: 14px;
-  --layer-room: 10; --layer-panel: 20; --layer-menu: 30; --layer-modal: 40; --layer-settings: 50; --layer-call: 55; --layer-toast: 60; --call-now: 0px; --safe-top: calc(env(safe-area-inset-top, 0px) + var(--call-now)); --safe-bottom: env(safe-area-inset-bottom, 0px); --ease: cubic-bezier(.2, .8, .2, 1); --t-fast: 120ms; --t-base: 200ms;
+  --layer-room: 10; --layer-panel: 20; --layer-menu: 30; --layer-modal: 40; --layer-settings: 50; --layer-call: 55; --layer-toast: 60; --call-now: 0px; --safe-top: calc(env(safe-area-inset-top, 0px) + var(--call-now)); --safe-bottom: env(safe-area-inset-bottom, 0px); --app-bar-height: 83px; --ease: cubic-bezier(.2, .8, .2, 1); --t-fast: 120ms; --t-base: 200ms;
   --sidebar: #1c1b18; --main: #1c1b18; --rail: #121210; --border: var(--border-subtle); color-scheme: dark;
   --rv-ink: #f2f0e9; --rv-ink2: #c2beb3; --rv-ink3: #a19d92; --rv-action: #f2b533; --rv-on-action: #1f1d18; --rv-error: #c2372b; --rv-error-text: #ff9a8d; --rv-glass: rgb(20 19 17 / .66); --rv-bar: rgb(18 17 20 / .72); --rv-line: rgb(255 255 255 / .09); --rv-soft: rgb(255 255 255 / .09); --rv-hover: rgb(255 255 255 / .16); --rv-round: rgb(255 255 255 / .12); --rv-pill: rgb(16 15 18 / .78); --rv-bubble: 255 255 255; --rv-veil-1: rgb(22 12 26 / .24); --rv-veil-2: rgb(18 14 20 / .74); --rv-quiet: #131215; --rv-in: cubic-bezier(.2, .8, .2, 1);
 }
@@ -1066,7 +1066,12 @@ a.card-news-headline:hover, a.card-news-launch-name:hover { text-decoration: und
 
 @media (max-width: 767px), (max-height: 500px) and (pointer: coarse) {
   html, body, #root { height: var(--above-keyboard, 100dvh); }
-  body { overscroll-behavior: none; -webkit-tap-highlight-color: transparent; }
+  body { overscroll-behavior: none; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; -webkit-touch-callout: none; }
+  .messages { -webkit-user-select: none; user-select: none; }
+  input, textarea, .messages .message-body > p, .messages .card, .profile-pop-bio, .profile-pop-meta { -webkit-user-select: text; user-select: text; }
+  .messages .card button, .edited { -webkit-user-select: none; user-select: none; }
+  .dictation-key { -webkit-user-select: all; }
+  .messages .message-body > p a, .attachments, .lightbox-backdrop { -webkit-touch-callout: default; }
   .settings-modal, .settings-sidebar, .settings-content { background: var(--rv-quiet); }
 
   .shell { grid-template-columns: minmax(0, 1fr); }

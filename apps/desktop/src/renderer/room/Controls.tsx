@@ -3,6 +3,7 @@ import { ChatCircle, DotsNine, DotsThree, Headphones, Microphone, MicrophoneSlas
 import { listNames } from "@parrot/shared";
 import { Avatar } from "../components/Avatar";
 import { AnimatePresence } from "../components/Motion";
+import { appDrawsBar, phoneBar, useAppBar } from "../lib/app-bar";
 import { deviceLabel, useDevices } from "../lib/devices";
 import { enterRoom } from "../lib/bubbles";
 import { hasExtension } from "../lib/extensions";
@@ -46,13 +47,17 @@ const useMicLabel = () => {
   return `Microfone: ${deviceLabel("audioinput", state.micDeviceId ?? state.audio.micId, lists)}\nSaída: ${deviceLabel("audiooutput", state.audio.speakerId, lists)}`;
 };
 
-const MicButton = () => {
+const useMic = () => {
   const { micEnabled } = useVoiceState();
   const failed = useMicFailed();
+  return { on: micEnabled && !failed, toggle: () => void (failed ? voice.setMicEnabled(true) : voice.toggleMic()) };
+};
+
+const MicButton = () => {
+  const { on, toggle } = useMic();
   const devices = useMicLabel();
-  const on = micEnabled && !failed;
   const action = on ? "Desligar o microfone" : "Ligar o microfone";
-  return <Round icon={on ? <Microphone {...ICON} /> : <MicrophoneSlash {...ICON} />} label={action} title={`${action}\n${devices}`} tone={on ? "on" : "off"} command="mic" onClick={() => void (failed ? voice.setMicEnabled(true) : voice.toggleMic())} testId="toggle-mic" />;
+  return <Round icon={on ? <Microphone {...ICON} /> : <MicrophoneSlash {...ICON} />} label={action} title={`${action}\n${devices}`} tone={on ? "on" : "off"} command="mic" onClick={toggle} testId="toggle-mic" />;
 };
 
 export const LeaveButton = () => <Round icon={<PhoneDisconnect {...ICON} />} label="Sair da sala" tone="leave" command="call" onClick={() => void voice.leave()} testId="leave-voice" />;
@@ -142,25 +147,50 @@ export const PhoneCall = ({ scene, title, hint, live, clock, onOpen }: { scene: 
   );
 };
 
-export type PhoneTab = "room" | "talks" | "more";
+type PhoneTab = "room" | "talks";
 
-export const PhoneDock = ({ scene, music, onMusic, more, tab, unread, onTab }: { scene: Scene; music: Music | null; onMusic: () => void; more: MoreControl; tab: PhoneTab; unread: number; onTab: (tab: PhoneTab) => void }) => {
+interface PhoneTabsProps {
+  scene: Scene;
+  more: MoreControl;
+  tab: PhoneTab;
+  unread: number;
+  onTab: (tab: PhoneTab) => void;
+}
+
+const PageTabs = ({ scene, more, tab, unread, onTab }: PhoneTabsProps) => (
+  <div className="rv-dock-row">
+    <nav className="rv-tabs rv-glass" aria-label="Revoada">
+      <button type="button" aria-current={tab === "room" ? "page" : undefined} onClick={() => onTab("room")} data-testid="tab-room"><Headphones {...ICON} />Sala</button>
+      <button type="button" aria-current={tab === "talks" ? "page" : undefined} onClick={() => onTab("talks")} data-testid="tab-talks">
+        <span className="rv-tab-icon"><ChatCircle {...ICON} />{unread > 0 && <span className="rv-badge">{unread > 99 ? "99+" : unread}</span>}</span>
+        Conversas
+      </button>
+      {scene.here && <button type="button" aria-haspopup="dialog" aria-expanded={more.open} onClick={more.onToggle} data-testid="tab-more"><DotsNine {...ICON} />Mais</button>}
+    </nav>
+    {!scene.here ? <EnterButton scene={scene} /> : tab === "room" && <MicButton />}
+  </div>
+);
+
+const AppTabs = ({ scene, more, tab, unread, covered, onTab, onSearch }: PhoneTabsProps & { covered: boolean; onSearch: () => void }) => {
+  const { here } = scene;
+  const mic = useMic();
+  useAppBar(covered ? null : phoneBar({ tab, here, unread, micOn: mic.on }), (id) => {
+    if (id === "talks" && tab === "talks") document.querySelector(".rv-rail-list")?.scrollTo({ top: 0, behavior: "smooth" });
+    else if (id === "room" || id === "talks") onTab(id);
+    else if (id === "more") more.onToggle();
+    else if (id === "search") onSearch();
+    else mic.toggle();
+  });
+  return here ? null : <EnterButton scene={scene} />;
+};
+
+export const PhoneDock = ({ music, covered, onMusic, onSearch, ...tabs }: PhoneTabsProps & { music: Music | null; covered: boolean; onMusic: () => void; onSearch: () => void }) => {
   const hasMusic = hasExtension(useAppState().extensions, "music");
-  const { open, onToggle, ...menu } = more;
+  const { open, onToggle, ...menu } = tabs.more;
   return (
     <footer className="rv-dock">
-      {hasMusic && tab === "room" && <div className="rv-dock-music rv-glass"><MusicNow music={music} open={false} inBubble={scene.inBubble} onOpen={onMusic} /></div>}
-      <div className="rv-dock-row">
-        <nav className="rv-tabs rv-glass" aria-label="Revoada">
-          <button type="button" aria-current={tab === "room" ? "page" : undefined} onClick={() => onTab("room")} data-testid="tab-room"><Headphones {...ICON} />Sala</button>
-          <button type="button" aria-current={tab === "talks" ? "page" : undefined} onClick={() => onTab("talks")} data-testid="tab-talks">
-            <span className="rv-tab-icon"><ChatCircle {...ICON} />{unread > 0 && <span className="rv-badge">{unread > 99 ? "99+" : unread}</span>}</span>
-            Conversas
-          </button>
-          {scene.here && <button type="button" aria-haspopup="dialog" aria-expanded={open} onClick={onToggle} data-testid="tab-more"><DotsNine {...ICON} />Mais</button>}
-        </nav>
-        {!scene.here ? <EnterButton scene={scene} /> : tab === "room" && <MicButton />}
-      </div>
+      {hasMusic && tabs.tab === "room" && <div className="rv-dock-music rv-glass"><MusicNow music={music} open={false} inBubble={tabs.scene.inBubble} onOpen={onMusic} /></div>}
+      {appDrawsBar() ? <AppTabs {...tabs} covered={covered} onSearch={onSearch} /> : <PageTabs {...tabs} />}
       <AnimatePresence>{open && <span className="rv-anchor"><MoreMenu key="more" phone {...menu} /></span>}</AnimatePresence>
     </footer>
   );

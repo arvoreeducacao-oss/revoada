@@ -4,7 +4,7 @@ Revoada includes material from the projects below, under the licenses that follo
 
 ## Phosphor Icons
 
-The app uses the `@phosphor-icons/react` package. Two files copy paths from it: `apps/desktop/src/renderer/styles.css` and `apps/mac/Sources/Parrot/UI/IconPaths.swift`, which `apps/mac/scripts/generate-icons.mjs` writes.
+The app uses the `@phosphor-icons/react` package. Three files copy paths from it: `apps/desktop/src/renderer/styles.css`, `apps/desktop/src/renderer/lib/bar-icons.ts` and `apps/mac/Sources/Parrot/UI/IconPaths.swift`, which `apps/mac/scripts/generate-icons.mjs` writes.
 
 Copyright (c) 2020 Phosphor Icons. [MIT License](#mit-license).
 

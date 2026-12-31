@@ -326,9 +326,11 @@ body { background: var(--rv-quiet); font: 450 15px/1.4 "Figtree Variable", Figtr
 .rv-text .message, .rv-text .composer { --msg-x: 24px; }
 .rv-text .composer { padding: 0 16px 16px; }
 
-.rv.phone { --left: 16px; --right: 16px; --bottom: 12px; }
+.rv.phone { --left: 16px; --right: 16px; --bottom: 12px; --dock-foot: var(--safe-bottom); --dock-row: 74px; }
+.rv.phone.app-bar { --dock-foot: max(var(--app-bar-height), var(--tools-app-foot, 0px)); --dock-row: 56px; }
+.rv.phone.app-bar.in-call { --dock-row: 0px; }
 .rv.phone .rv-room { top: var(--safe-top); bottom: calc(var(--safe-bottom) + 12px); }
-.rv.phone.with-dock .rv-room { bottom: calc(var(--safe-bottom) + 168px); }
+.rv.phone.with-dock .rv-room { bottom: calc(var(--dock-foot) + var(--dock-row) + 94px); }
 .rv.phone .rv-head { height: 72px; }
 .rv.phone .rv-person, .rv.phone .rv-stage > .rv-bubble, .rv.phone .rv-head p, .rv-last.arrived > * { animation: rv-appear 320ms ease backwards; }
 @keyframes rv-appear { from { opacity: 0; } }
@@ -344,7 +346,7 @@ body { background: var(--rv-quiet); font: 450 15px/1.4 "Figtree Variable", Figtr
 .rv.phone .rv-btn { height: 44px; }
 .rv.phone .rv-icon { width: 44px; height: 44px; }
 .rv.phone .rv-head .rv-round.leave { width: 44px; height: 44px; border-radius: 50%; }
-.rv.phone .rv-rail { inset: 0; width: auto; border-radius: 0; padding: calc(var(--safe-top) + 12px) 12px calc(var(--safe-bottom) + 92px); background: var(--rv-quiet); box-shadow: none; }
+.rv.phone .rv-rail { inset: 0; width: auto; border-radius: 0; padding: calc(var(--safe-top) + 12px) 12px calc(var(--dock-foot) + var(--dock-row) + 18px); background: var(--rv-quiet); box-shadow: none; }
 .rv.phone .rv-row { min-height: 60px; }
 .rv.phone .rv-row.active { background: none; }
 .rv.phone .rv-player-actions .card-btn { width: 44px; height: 44px; }
@@ -372,12 +374,12 @@ body { background: var(--rv-quiet); font: 450 15px/1.4 "Figtree Variable", Figtr
 .rv-call-text small { font-size: 13px; line-height: 18px; color: var(--rv-ink2); }
 .rv-call-text > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @keyframes drop-down { from { opacity: 0; transform: translateY(-12px); } }
-.rv-last { position: absolute; z-index: 20; left: 16px; bottom: calc(var(--safe-bottom) + 164px); max-width: calc(100% - 32px); height: 44px; padding: 0 16px 0 6px; border-radius: 999px; display: flex; align-items: center; gap: 8px; font-size: 14px; text-align: left; }
+.rv-last { position: absolute; z-index: 20; left: 16px; bottom: calc(var(--dock-foot) + var(--dock-row) + 90px); max-width: calc(100% - 32px); height: 44px; padding: 0 16px 0 6px; border-radius: 999px; display: flex; align-items: center; gap: 8px; font-size: 14px; text-align: left; }
 .rv-last > svg { margin-left: 8px; }
 .rv-last > strong { flex: none; font-weight: 600; }
 .rv-last > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.rv.phone.with-dock:has(.rv-last) .rv-room { bottom: calc(var(--safe-bottom) + 216px); }
-.rv-dock { position: absolute; z-index: calc(var(--layer-menu) - 2); left: 16px; right: 16px; bottom: calc(var(--safe-bottom) + 12px); display: flex; flex-direction: column; gap: 12px; }
+.rv.phone.with-dock:has(.rv-last) .rv-room { bottom: calc(var(--dock-foot) + var(--dock-row) + 142px); }
+.rv-dock { position: absolute; z-index: calc(var(--layer-menu) - 2); left: 16px; right: 16px; bottom: calc(var(--dock-foot) + 12px); display: flex; flex-direction: column; gap: 12px; }
 .rv-dock-music { height: 60px; padding: 0 8px; border-radius: 22px; display: flex; align-items: center; }
 .rv-dock-music .rv-music-cover { width: 44px; height: 44px; border-radius: 12px; }
 .rv-dock-row { display: flex; align-items: center; gap: 10px; }

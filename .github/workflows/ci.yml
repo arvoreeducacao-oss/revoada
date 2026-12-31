@@ -44,5 +44,7 @@ jobs:
       - run: pnpm install --frozen-lockfile --ignore-scripts
       - name: Three people meet in the room and hear each other
         run: node scripts/e2e/room.mjs
+      - name: A phone app lends its bar, and the page draws its own without it
+        run: node scripts/e2e/phone-bar.mjs
       - if: failure()
         run: docker compose logs --tail 200
