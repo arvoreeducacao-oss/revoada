@@ -112,7 +112,7 @@ const REST_COLORS = ["hsl(38 62% 46%)", "hsl(172 46% 34%)", "hsl(328 38% 40%)", 
 
 const withRest = (tints: string[]) => [...tints, ...REST_COLORS.slice(tints.length)];
 
-export const Glows = ({ colors }: { colors: string[] }) => withRest(colors).map((color, index) => <b key={index} style={{ ...GLOWS[index], "--glow": color } as CSSProperties} />);
+const Glows = ({ colors }: { colors: string[] }) => withRest(colors).map((color, index) => <b key={index} style={{ ...GLOWS[index], "--glow": color } as CSSProperties} />);
 
 export const Backdrop = ({ url, seats }: { url: string | null; seats: Seat[] }) => {
   const [shown, setShown] = useState(url);
