@@ -496,7 +496,7 @@ kbd { font: inherit; font-size: 12px; font-weight: 600; line-height: 16px; white
 .quick-switcher footer { font-size: 12px; color: var(--muted); padding-top: 8px; border-top: 1px solid var(--border-subtle); }
 .quick-switcher footer strong { color: var(--green-text); }
 .quick-switcher kbd { font: inherit; padding: 0 4px; border-radius: 3px; background: var(--mod-subtle); border: 1px solid var(--border-subtle); }
-.toast { position: absolute; left: 50%; bottom: 96px; transform: translateX(-50%); animation: menu-in var(--t-base) var(--ease) both; width: max-content; max-width: calc(100% - 32px); background: var(--red-strong); color: #fff; padding: 10px 16px; border-radius: 8px; display: flex; gap: 12px; align-items: center; z-index: var(--layer-toast); -webkit-app-region: no-drag; }
+.toast { position: absolute; left: 50%; transform: translateX(-50%); animation: menu-in var(--t-base) var(--ease) both; width: max-content; max-width: calc(100% - 32px); background: var(--red-strong); color: #fff; padding: 10px 16px; border-radius: 8px; display: flex; gap: 12px; align-items: center; z-index: var(--layer-toast); -webkit-app-region: no-drag; }
 .toast button { text-decoration: underline; padding: 4px 6px; min-height: 24px; border-radius: 4px; flex: none; }
 .toast button:hover { background: rgba(0, 0, 0, .18); }
 
@@ -1087,7 +1087,6 @@ a.card-news-headline:hover, a.card-news-launch-name:hover { text-decoration: und
   .messages { padding: 12px 0 4px; overscroll-behavior: contain; }
   .composer { padding: 0 10px calc(8px + var(--safe-bottom)); }
   .controls { height: auto; flex-wrap: wrap; gap: 8px; padding: 10px 8px calc(10px + var(--safe-bottom)); }
-  .toast { bottom: 132px; }
 
   .modal-backdrop { padding: calc(var(--safe-top) + 10px) 10px calc(var(--safe-bottom) + 10px); }
   .modal, .modal-narrow, .modal.picker { width: 100%; max-width: 100%; height: auto; max-height: min(88dvh, calc(100dvh - var(--safe-top) - var(--safe-bottom) - 20px)); }
