@@ -1,0 +1,44 @@
+appId: com.example.revoada
+productName: Revoada
+artifactName: parrot-${version}-${os}-${arch}.${ext}
+directories:
+  buildResources: build
+  output: release
+files:
+  - out/**
+  - build/icon.png
+  - package.json
+asarUnpack:
+  - "**/*.node"
+protocols:
+  - name: Revoada
+    schemes: [parrot]
+linux:
+  executableName: parrot
+  icon: build/icon.png
+  category: Network
+  target: [AppImage, deb, rpm]
+  desktop:
+    entry:
+      StartupWMClass: parrot
+      MimeType: x-scheme-handler/parrot
+mac:
+  icon: build/icon-mac.png
+  category: public.app-category.social-networking
+  target:
+    - target: dmg
+      arch: [arm64, x64]
+    - target: zip
+      arch: [arm64, x64]
+  hardenedRuntime: true
+  entitlements: build/entitlements.mac.plist
+  entitlementsInherit: build/entitlements.mac.plist
+  extraResources:
+    - from: native-bin/dictation-watch
+      to: dictation-watch
+  notarize: false
+  extendInfo:
+    NSMicrophoneUsageDescription: A Revoada usa o microfone nas salas de voz.
+    NSCameraUsageDescription: A Revoada usa a câmera quando você liga o vídeo.
+    NSScreenCaptureUsageDescription: A Revoada captura a tela quando você compartilha.
+    NSAudioCaptureUsageDescription: A Revoada captura o som do computador quando você compartilha a tela com áudio.

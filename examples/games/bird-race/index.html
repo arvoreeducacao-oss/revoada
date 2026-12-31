@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Corrida dos pássaros</title>
+<meta property="og:image" content="cover.svg">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { min-height: 100vh; display: flex; flex-direction: column; gap: 16px; padding: 24px; font: 500 16px/1.4 system-ui, sans-serif; color: #1f2a1c; background: linear-gradient(#bfe3f2, #eaf6df 62%, #a9cf86 62%); user-select: none; touch-action: manipulation; }
+  h1 { font-size: 24px; }
+  #tracks { flex: 1; display: grid; align-content: center; gap: 12px; list-style: none; padding: 0; }
+  li { position: relative; height: 56px; border-radius: 28px; background: rgb(255 255 255 / .55); }
+  .bird { position: absolute; top: 4px; left: 4px; display: flex; align-items: center; gap: 8px; transition: left 120ms ease-out; white-space: nowrap; }
+  .bird svg { width: 48px; height: 48px; }
+  button { align-self: center; min-height: 56px; padding: 0 32px; border: 0; border-radius: 28px; font: inherit; font-weight: 700; color: #fff; background: #2c6b3f; cursor: pointer; }
+  button:active { transform: scale(.97); }
+</style>
+</head>
+<body>
+<h1 id="title" aria-live="polite">Esperando a sala</h1>
+<ul id="tracks"></ul>
+<button id="action">Bater asa</button>
+<script>
+  const FINISH = 40;
+  const COLORS = ["#e2574c", "#f2b533", "#2fb3a3", "#4b7bec", "#9b5de5", "#ef7b45", "#3d405b", "#80b918"];
+  const title = document.getElementById("title");
+  const tracks = document.getElementById("tracks");
+  const action = document.getElementById("action");
+  const keyOf = (player) => `flaps:${player.id}`;
+  const flapsOf = (player) => revoada.state[keyOf(player)] ?? 0;
+  const winner = () => revoada.players.find((player) => player.id === revoada.state.winner);
+
+  const birdOf = (color) => {
+    const bird = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    bird.setAttribute("viewBox", "0 0 48 48");
+    bird.innerHTML = `<ellipse cx="22" cy="26" rx="16" ry="12" fill="${color}"/><circle cx="34" cy="17" r="8" fill="${color}"/><path d="M41 16l7 3-7 3z" fill="#e08a1e"/><circle cx="36" cy="15" r="1.8" fill="#1f1d18"/><path d="M10 24c4-12 16-10 18 0-6 5-13 5-18 0z" fill="#fff" fill-opacity=".45"/>`;
+    return bird;
+  };
+
+  const draw = () => {
+    const champion = winner();
+    title.textContent = champion ? `${champion.id === revoada.me.id ? "Você" : champion.name} chegou primeiro` : "Corra até o ninho";
+    action.textContent = champion ? "Correr de novo" : "Bater asa";
+    action.hidden = Boolean(champion) && !revoada.isHost;
+    tracks.replaceChildren(...revoada.players.map((player, index) => {
+      const track = document.createElement("li");
+      const bird = document.createElement("div");
+      const name = document.createElement("span");
+      const progress = Math.min(1, flapsOf(player) / FINISH);
+      bird.className = "bird";
+      bird.style.left = `calc(4px + (100% - 150px) * ${progress})`;
+      name.textContent = player.id === revoada.me.id ? "Você" : player.name;
+      bird.append(birdOf(COLORS[index % COLORS.length]), name);
+      track.append(bird);
+      return track;
+    }));
+  };
+
+  const act = () => {
+    if (winner()) {
+      if (revoada.isHost) revoada.set(Object.fromEntries([["winner", null], ...Object.keys(revoada.state).filter((key) => key.startsWith("flaps:")).map((key) => [key, null])]));
+      return;
+    }
+    const flaps = flapsOf(revoada.me) + 1;
+    revoada.set(flaps >= FINISH ? { [keyOf(revoada.me)]: flaps, winner: revoada.me.id } : { [keyOf(revoada.me)]: flaps });
+  };
+
+  revoada.ready(() => {
+    draw();
+    revoada.on("state", draw);
+    revoada.on("players", draw);
+    action.addEventListener("click", act);
+    window.addEventListener("keydown", (event) => {
+      if (event.code !== "Space" || event.repeat) return;
+      event.preventDefault();
+      act();
+    });
+  });
+</script>
+</body>
+</html>

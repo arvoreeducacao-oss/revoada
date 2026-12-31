@@ -1,0 +1,11 @@
+{
+  "bot": {"name": "Notícias", "handle": "news"},
+  "topics": [
+    {"id": "tech", "label": "Tecnologia", "icon": "chip"},
+    {"id": "science", "label": "Ciência", "icon": "globe"}
+  ],
+  "feeds": [
+    {"source": "Hacker News", "url": "https://hnrss.org/frontpage?points=150", "topic": "tech", "aggregator": true},
+    {"source": "NASA", "url": "https://www.nasa.gov/feed/", "topic": "science"}
+  ]
+}

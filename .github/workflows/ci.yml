@@ -1,0 +1,48 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm icon
+      - run: pnpm assets
+      - run: pnpm typecheck
+      - run: pnpm exec tsx --test scripts/*.test.*ts
+      - run: pnpm --filter @parrot/desktop build
+
+  quickstart:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run the command of the README
+        run: |
+          grep -qx 'docker compose up' README.md
+          docker compose up --detach
+          for attempt in $(seq 1 60); do
+            curl -sf http://localhost:4000/health && break
+            sleep 2
+          done
+          curl -sf http://localhost:4000/ | grep -q '<title>'
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Three people meet in the room and hear each other
+        run: node scripts/e2e/room.mjs
+      - if: failure()
+        run: docker compose logs --tail 200

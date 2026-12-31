@@ -1,0 +1,10 @@
+.git
+**/node_modules
+**/out
+**/dist
+**/release
+**/.env
+**/*.db
+**/*.db-*
+apps/mac/.build
+apps/mac/build

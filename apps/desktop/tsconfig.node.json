@@ -1,0 +1,7 @@
+{
+  "compilerOptions": {
+    "target": "ES2022", "module": "ESNext", "moduleResolution": "bundler", "strict": true, "skipLibCheck": true,
+    "noEmit": true, "resolveJsonModule": true, "types": ["node", "electron-vite/node"], "lib": ["ES2022", "DOM"]
+  },
+  "include": ["src/main", "src/preload", "pwa/plugin.ts", "build-target.ts", "electron.vite.config.ts", "vite.web.config.ts", "../../packages/shared/src"]
+}
