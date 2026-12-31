@@ -128,8 +128,10 @@ Below 768px, and on a phone lying down (up to 500px tall, with touch), Revoada h
 A phone app that opens Revoada in a page of its own can draw the bottom bar with a piece of the system, such as the glass bar of iOS 26. Revoada names the places and the app draws them. The contract is in [`docs/pages.md` of Apiário](https://github.com/arvoreeducacao-oss/apiario/blob/main/docs/pages.md#the-bottom-bar).
 
 - When the page starts with `window.toolsAppBar` in version 2 or later, it asks for the bar with `show` and never draws its own. In an ordinary browser, on Android and in an older app, the bar of the page stays.
-- The places are **Sala**, **Conversas** with the count of what was not read, and **Mais** inside the room. The button to join the room stays on the page, above the bar.
-- The round button is the microphone inside the room, with a crossed icon when it is off, and the search outside it.
+- The places are **Sala**, **Conversas** with the count of what was not read, and **Mais** inside the room.
+- The round button is always the search, so nobody opens the microphone by mistake.
+- The button to join the room stays on the page, above the bar. Inside the room, the microphone takes its place.
+- Every request carries `active` and `action`. Apiário 1.7.0 and older refuse a bar without one of them and draw nothing.
 - A dialog, a menu, a channel or the talk of the room hides the bar, and closing it brings the bar back. The room keeps its place meanwhile, so nobody moves behind the sheet.
 - `--tools-app-foot`, which the app sets, says how much of the foot the bar covers.
 

@@ -34,18 +34,14 @@ const COVERS = "[role=dialog], [role=menu]";
 
 export const appDrawsBar = () => (window.toolsAppBar?.version ?? 0) >= FIRST_SYSTEM_BAR;
 
-export const phoneBar = ({ tab, here, unread, micOn }: { tab: "room" | "talks"; here: boolean; unread: number; micOn: boolean }): AppBar => ({
+export const phoneBar = ({ tab, here, unread }: { tab: "room" | "talks"; here: boolean; unread: number }): AppBar => ({
   items: [
     { id: "room", label: "Sala", icon: BAR_ICONS.room, iconOn: BAR_ICONS.roomOn },
     { id: "talks", label: "Conversas", icon: BAR_ICONS.talks, iconOn: BAR_ICONS.talksOn, ...(unread > 0 && { badge: unread }) },
     ...(here ? [{ id: "more", label: "Mais", icon: BAR_ICONS.more }] : []),
   ],
   active: tab,
-  action: !here
-    ? { id: "search", label: "Buscar", icon: BAR_ICONS.search }
-    : micOn
-      ? { id: "mute", label: "Desligar o microfone", icon: BAR_ICONS.mic }
-      : { id: "unmute", label: "Ligar o microfone", icon: BAR_ICONS.micOff },
+  action: { id: "search", label: "Buscar", icon: BAR_ICONS.search },
 });
 
 const followAppBar = (onChoose: (id: string) => void) => {

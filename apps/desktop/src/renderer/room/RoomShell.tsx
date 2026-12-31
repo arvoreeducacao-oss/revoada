@@ -321,7 +321,7 @@ export const RoomShell = ({ platform, board, settingsOpen, onCloseSettings, onOp
     goToRoom();
   };
   return (
-    <div className={["rv", `platform-${platform}`, phone && "phone", side && "with-side", inRoomView && "in-room", showDock && "with-dock", phone && appDrawsBar() && "app-bar", here && "in-call"].filter(Boolean).join(" ")}>
+    <div className={["rv", `platform-${platform}`, phone && "phone", side && "with-side", inRoomView && "in-room", showDock && "with-dock", phone && appDrawsBar() && "app-bar", here && listOpen && "talks-in-call"].filter(Boolean).join(" ")}>
       <span className="sr-only" role="status">{said}</span>
       <Backdrop url={cover} seats={scene.seats} />
       {(!phone || listOpen) && <Rail scene={scene} onRoom={goToRoom} onPick={() => setListOpen(false)} onSearch={onOpenSwitcher} onOpenSettings={() => onOpenSettings()} />}

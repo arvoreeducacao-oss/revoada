@@ -50,14 +50,25 @@ const useMicLabel = () => {
 const useMic = () => {
   const { micEnabled } = useVoiceState();
   const failed = useMicFailed();
-  return { on: micEnabled && !failed, toggle: () => void (failed ? voice.setMicEnabled(true) : voice.toggleMic()) };
+  const devices = useMicLabel();
+  const on = micEnabled && !failed;
+  const action = on ? "Desligar o microfone" : "Ligar o microfone";
+  return { Glyph: on ? Microphone : MicrophoneSlash, tone: on ? "on" : "off", action, title: `${action}\n${devices}`, toggle: () => void (failed ? voice.setMicEnabled(true) : voice.toggleMic()) };
 };
 
 const MicButton = () => {
-  const { on, toggle } = useMic();
-  const devices = useMicLabel();
-  const action = on ? "Desligar o microfone" : "Ligar o microfone";
-  return <Round icon={on ? <Microphone {...ICON} /> : <MicrophoneSlash {...ICON} />} label={action} title={`${action}\n${devices}`} tone={on ? "on" : "off"} command="mic" onClick={toggle} testId="toggle-mic" />;
+  const { Glyph, tone, action, title, toggle } = useMic();
+  return <Round icon={<Glyph {...ICON} />} label={action} title={title} tone={tone} command="mic" onClick={toggle} testId="toggle-mic" />;
+};
+
+const WideMicButton = () => {
+  const { Glyph, tone, action, title, toggle } = useMic();
+  return (
+    <button type="button" className={`rv-btn large rv-wide-mic ${tone}`} title={title} onClick={toggle} data-testid="toggle-mic" {...keyProps("mic")}>
+      <Glyph size={20} weight="bold" />
+      {action}
+    </button>
+  );
 };
 
 export const LeaveButton = () => <Round icon={<PhoneDisconnect {...ICON} />} label="Sair da sala" tone="leave" command="call" onClick={() => void voice.leave()} testId="leave-voice" />;
@@ -173,15 +184,14 @@ const PageTabs = ({ scene, more, tab, unread, onTab }: PhoneTabsProps) => (
 
 const AppTabs = ({ scene, more, tab, unread, covered, onTab, onSearch }: PhoneTabsProps & { covered: boolean; onSearch: () => void }) => {
   const { here } = scene;
-  const mic = useMic();
-  useAppBar(covered ? null : phoneBar({ tab, here, unread, micOn: mic.on }), (id) => {
+  useAppBar(covered ? null : phoneBar({ tab, here, unread }), (id) => {
     if (id === "talks" && tab === "talks") document.querySelector(".rv-rail-list")?.scrollTo({ top: 0, behavior: "smooth" });
     else if (id === "room" || id === "talks") onTab(id);
     else if (id === "more") more.onToggle();
     else if (id === "search") onSearch();
-    else mic.toggle();
   });
-  return here ? null : <EnterButton scene={scene} />;
+  if (!here) return <EnterButton scene={scene} />;
+  return tab === "room" ? <WideMicButton /> : null;
 };
 
 export const PhoneDock = ({ music, covered, onMusic, onSearch, ...tabs }: PhoneTabsProps & { music: Music | null; covered: boolean; onMusic: () => void; onSearch: () => void }) => {

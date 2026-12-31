@@ -7,10 +7,15 @@ const BAR_FOOT = 83;
 const lendBar = (foot) => {
   const asked = [];
   window.barAsked = asked;
+  window.barRefused = [];
   const cover = (height) => document.documentElement.style.setProperty("--tools-app-foot", `${height}px`);
   window.toolsAppBar = {
     version: 2,
     show: (bar) => {
+      if (!bar.active || !bar.action) {
+        window.barRefused.push(bar);
+        return;
+      }
       asked.push(bar);
       cover(foot);
     },
@@ -86,19 +91,36 @@ try {
   await expectBar(app, "back in the room", "[room] talks (search)");
 
   await app.getByTestId("join-voice").click();
-  await expectBar(app, "inside the room", "[room] talks more (mute)");
-  await app.evaluate(() => window.touchBar("mute"));
-  await expectBar(app, "with the microphone off", "[room] talks more (unmute)");
+  await expectBar(app, "inside the room", "[room] talks more (search)");
+  const mic = app.getByTestId("toggle-mic");
+  await app.locator("[data-testid=toggle-mic].on").waitFor();
+  const micBox = await mic.boundingBox();
+  expect("the microphone takes the place of the button to join", micBox.y === button.y && micBox.height === button.height && micBox.width === button.width, { button, micBox });
+  await app.evaluate(() => window.touchBar("search"));
+  await expectBar(app, "with the search open inside the room", null);
+  await app.keyboard.press("Escape");
+  await expectBar(app, "after the search inside the room", "[room] talks more (search)");
+  expect("the round button leaves the microphone as it was", (await mic.textContent()) === "Desligar o microfone");
+  await mic.tap();
+  await app.locator("[data-testid=toggle-mic].off").waitFor();
+  expect("the page turns the microphone off", (await mic.textContent()) === "Ligar o microfone");
+  await app.evaluate(() => window.touchBar("talks"));
+  await expectBar(app, "in the talks during the call", "room [talks] more (search)");
+  expect("the call above the talks has the only microphone", (await app.locator(".rv-call-now [data-testid=toggle-mic]").count()) === 1 && (await mic.count()) === 1);
+  await app.evaluate(() => window.touchBar("room"));
+  await expectBar(app, "back in the room during the call", "[room] talks more (search)");
   await app.evaluate(() => window.touchBar("more"));
   await expectBar(app, "with More open", null);
   await app.touchscreen.tap(195, 60);
-  await expectBar(app, "after More", "[room] talks more (unmute)");
+  await expectBar(app, "after More", "[room] talks more (search)");
   await app.getByTestId("last-message").click();
   await expectBar(app, "with the talk of the room open", null);
   await app.getByTestId("side-close").click();
-  await expectBar(app, "after the talk of the room", "[room] talks more (unmute)");
+  await expectBar(app, "after the talk of the room", "[room] talks more (search)");
   await app.getByTestId("leave-voice").click();
   await expectBar(app, "after leaving the room", "[room] talks (search)");
+  const refused = await app.evaluate(() => window.barRefused);
+  expect("the app refused no bar", refused.length === 0, refused);
 
   expect("without the app the page draws its bar", await web.locator(".rv-tabs").isVisible());
   await web.getByTestId("join-voice").click();
