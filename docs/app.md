@@ -127,7 +127,7 @@ Below 768px, and on a phone lying down (up to 500px tall, with touch), Revoada h
 
 A phone app that opens Revoada in a page of its own can draw the bottom bar with a piece of the system, such as the glass bar of iOS 26. Revoada names the places and the app draws them. The contract is in [`docs/pages.md` of Apiário](https://github.com/arvoreeducacao-oss/apiario/blob/main/docs/pages.md#the-bottom-bar).
 
-- When the page starts with `window.toolsAppBar` in version 2 or later, it asks for the bar with `show` and never draws its own. In an ordinary browser, on Android and in an older app, the bar of the page stays.
+- When the page starts with `window.toolsAppBar` in version 2 or later, it asks for the bar with `show` and never draws its own. In an ordinary browser, on Android and in an older app, the page draws a bar of glass with the same places. The lens slides to the chosen place and follows the finger. It keeps its size for a person who asks for less motion, and the glass is solid for a person who asks for less transparency.
 - The places are **Sala**, **Conversas** with the count of what was not read, and **Mais** inside the room.
 - The round button is always the search, so nobody opens the microphone by mistake.
 - The button to join the room stays on the page, above the bar. Inside the room, the microphone takes its place.
@@ -135,7 +135,7 @@ A phone app that opens Revoada in a page of its own can draw the bottom bar with
 - A dialog, a menu, a channel or the talk of the room hides the bar, and closing it brings the bar back. The room keeps its place meanwhile, so nobody moves behind the sheet.
 - `--tools-app-foot`, which the app sets, says how much of the foot the bar covers.
 
-The code is in `lib/app-bar.ts`, and the test is `node scripts/e2e/phone-bar.mjs`.
+The places are in `lib/app-bar.ts`, the bar of the page is in `room/glass-bar`, and the test is `node scripts/e2e/phone-bar.mjs`.
 
 ## The call in sight outside Revoada
 
