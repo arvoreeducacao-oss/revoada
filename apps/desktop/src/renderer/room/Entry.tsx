@@ -1,33 +1,17 @@
-import { useId, useState, type CSSProperties, type ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
 import { GoogleLogo } from "@phosphor-icons/react";
 import { giveUpLogin } from "../lib/api";
 import { useSignIn } from "../lib/sign-in";
 import { useAppState } from "../lib/store";
-import { Glows } from "./Backdrop";
 
-const FLOATS = [
-  { x: 15, y: 24, size: 148 },
-  { x: 84, y: 30, size: 196 },
-  { x: 78, y: 80, size: 104 },
-  { x: 20, y: 78, size: 220 },
-  { x: 64, y: 9, size: 64 },
-  { x: 38, y: 94, size: 72 },
-];
-
-const Frame = ({ platform, busy, children, below }: { platform: string; busy: boolean; children: ReactNode; below?: ReactNode }) => (
+const Card = ({ platform, title, children, below }: { platform: string; title: string; children: ReactNode; below?: ReactNode }) => (
   <main className={`rv rv-entry platform-${platform}`}>
-    <div className="rv-art quiet" aria-hidden="true">
-      <Glows colors={[]} />
-    </div>
-    <div className="rv-floats" aria-hidden="true">
-      {FLOATS.map((float, index) => <span key={index} style={{ left: `${float.x}%`, top: `${float.y}%`, "--size": `${float.size}px`, "--turn": `${index * -1.7}s` } as CSSProperties} />)}
-    </div>
     <div className="rv-entry-centre">
-      <div className={`rv-entry-bubble ${busy ? "busy" : ""}`}>
-        <span className="rv-seal large" aria-hidden="true" />
-        <h1>Revoada</h1>
+      <section className="rv-entry-card">
+        <span className="rv-entry-name"><span className="rv-seal" aria-hidden="true" />Revoada</span>
+        <h1>{title}</h1>
         {children}
-      </div>
+      </section>
       {below}
     </div>
   </main>
@@ -77,9 +61,9 @@ export const Entry = ({ platform }: { platform: string }) => {
   const [trouble, setTrouble] = useState(false);
   const open = trouble || signIn.waiting;
   return (
-    <Frame
+    <Card
       platform={platform}
-      busy={false}
+      title="Entre na Revoada"
       below={
         <>
           <button type="button" className="rv-quiet" aria-expanded={open} onClick={() => setTrouble((shown) => !shown)} data-testid="login-trouble">Não consegue entrar?</button>
@@ -87,21 +71,28 @@ export const Entry = ({ platform }: { platform: string }) => {
         </>
       }
     >
-      <button type="button" className="rv-btn primary large" onClick={signIn.withGoogle} data-testid="login-google">
-        <GoogleLogo size={20} weight="bold" />
+      {signIn.loginError ? <p className="rv-entry-error" role="alert">{signIn.loginError}</p> : <p role="status">{signIn.waiting ? "Termine no navegador que abriu." : signIn.hint || "\u00a0"}</p>}
+      <button type="button" className="rv-btn primary wide" onClick={signIn.withGoogle} data-testid="login-google">
+        <GoogleLogo size={18} weight="bold" />
         {signIn.waiting ? "Abrir de novo" : "Entrar com Google"}
       </button>
-      {signIn.loginError ? <p className="rv-entry-error" role="alert">{signIn.loginError}</p> : <p role="status">{signIn.waiting ? "Termine no navegador que abriu" : signIn.hint || "\u00a0"}</p>}
-    </Frame>
+    </Card>
   );
 };
 
 export const Opening = ({ platform }: { platform: string }) => {
   const { phase, loginError } = useAppState();
+  if (!loginError) {
+    return (
+      <main className={`rv rv-entry rv-opening platform-${platform}`}>
+        <span className="rv-seal large" role="status" aria-label="Abrindo a Revoada" />
+      </main>
+    );
+  }
   return (
-    <Frame platform={platform} busy={!loginError}>
-      <p className={loginError ? "rv-entry-error" : ""} role="status">{phase === "boot" ? "Abrindo…" : loginError ?? "Entrando…"}</p>
-      {phase === "connecting" && loginError && <button type="button" className="rv-btn" onClick={giveUpLogin} data-testid="give-up-login">Voltar para o login</button>}
-    </Frame>
+    <Card platform={platform} title="A Revoada não abriu">
+      <p className="rv-entry-error" role="alert">{loginError}</p>
+      {phase === "connecting" && <button type="button" className="rv-btn wide" onClick={giveUpLogin} data-testid="give-up-login">Voltar para o login</button>}
+    </Card>
   );
 };
