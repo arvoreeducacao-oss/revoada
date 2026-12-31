@@ -35,8 +35,8 @@ importers:
         specifier: ^5.8.3
         version: 5.9.3
       ws:
-        specifier: ^8.23.3
-        version: 8.23.3
+        specifier: ^8.23.4
+        version: 8.23.4
 
   apps/desktop:
     dependencies:
@@ -168,8 +168,8 @@ importers:
         specifier: ^4.20.3
         version: 4.23.13
       ws:
-        specifier: ^8.23.3
-        version: 8.23.3
+        specifier: ^8.23.4
+        version: 8.23.4
     devDependencies:
       '@types/better-sqlite3':
         specifier: ^7.6.13
@@ -2702,6 +2702,18 @@ packages:
 
   ws@8.23.3:
     resolution: {integrity: sha512-ezVYJPCegmCKBHT601xMRCmEkPIfkpOPwDjbAtrqG2JTYl5BlJgC5EUDoHRCq81oSMoqA0Tr0S4pns1xtL+PSg==}
+    engines: {node: '>=10.0.0'}
+    peerDependencies:
+      bufferutil: ^4.0.1
+      utf-8-validate: '>=5.0.2'
+    peerDependenciesMeta:
+      bufferutil:
+        optional: true
+      utf-8-validate:
+        optional: true
+
+  ws@8.23.4:
+    resolution: {integrity: sha512-fCvBW950sCPQdxt9hnxMvBNfEuoVX+yoX47AfFV1lrNkH2UVa51ek9M44MbNYqJ8yL6akB3JNdzSYGjeDv3DMw==}
     engines: {node: '>=10.0.0'}
     peerDependencies:
       bufferutil: ^4.0.1
@@ -5258,6 +5270,8 @@ snapshots:
   wrappy@1.0.2: {}
 
   ws@8.23.3: {}
+
+  ws@8.23.4: {}
 
   xmlbuilder@15.1.1: {}
 
