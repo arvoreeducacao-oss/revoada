@@ -7,7 +7,7 @@
 <p align="center"><b>A voice, screen and text chat for one team, on your own server.</b></p>
 
 <p align="center">
-  <a href="../../releases/download/demo/demo.mp4"><img src="assets/cover.webp" width="720" alt="Watch the Revoada film: the room is open, just walk in"></a>
+  <a href="https://github.com/user-attachments/assets/827b789d-48e1-4753-b178-ed549611df0e"><img src="assets/cover.webp" width="720" alt="Watch the Revoada film: the room is open, just walk in"></a>
 </p>
 
 - One room where everyone meets. Two people who need to talk apart open a bubble, and the room goes on without them.
