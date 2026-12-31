@@ -60,6 +60,11 @@ const expect = (label, right, seen) => {
   console.log(`ok   ${label}`);
 };
 
+const closeSearch = async (page) => {
+  await page.locator("[data-testid=quick-switcher-input]:focus").waitFor();
+  await page.keyboard.press("Escape");
+};
+
 const selectionOf = (page, selector) => page.locator(selector).first().evaluate((element) => getComputedStyle(element).webkitUserSelect);
 
 try {
@@ -74,7 +79,7 @@ try {
   await expectBar(app, "in the talks", "room [talks] (search)");
   await app.evaluate(() => window.touchBar("search"));
   await expectBar(app, "with the search open", null);
-  await app.keyboard.press("Escape");
+  await closeSearch(app);
   await expectBar(app, "after the search", "room [talks] (search)");
   await app.locator("[data-testid^=channel-]").first().click();
   await expectBar(app, "with a channel open", null);
@@ -98,7 +103,7 @@ try {
   expect("the microphone takes the place of the button to join", micBox.y === button.y && micBox.height === button.height && micBox.width === button.width, { button, micBox });
   await app.evaluate(() => window.touchBar("search"));
   await expectBar(app, "with the search open inside the room", null);
-  await app.keyboard.press("Escape");
+  await closeSearch(app);
   await expectBar(app, "after the search inside the room", "[room] talks more (search)");
   expect("the round button leaves the microphone as it was", (await mic.textContent()) === "Desligar o microfone");
   await mic.tap();
@@ -159,8 +164,7 @@ try {
   await expectPlaces("the keyboard chooses too", "room [talks]");
   await web.getByTestId("tab-room").tap();
   await web.getByTestId("bar-search").tap();
-  await web.locator("[role=dialog]").waitFor();
-  await web.keyboard.press("Escape");
+  await closeSearch(web);
   await web.locator("[role=dialog]").waitFor({ state: "detached" });
   await web.getByTestId("join-voice").tap();
   await web.getByTestId("toggle-mic").waitFor();
