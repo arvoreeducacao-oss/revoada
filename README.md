@@ -6,9 +6,7 @@
 
 <p align="center"><b>A voice, screen and text chat for one team, on your own server.</b></p>
 
-<p align="center">
-  <a href="https://github.com/user-attachments/assets/827b789d-48e1-4753-b178-ed549611df0e"><img src="assets/cover.webp" width="720" alt="Watch the Revoada film: the room is open, just walk in"></a>
-</p>
+https://github.com/user-attachments/assets/827b789d-48e1-4753-b178-ed549611df0e
 
 - One room where everyone meets. Two people who need to talk apart open a bubble, and the room goes on without them.
 - Voice, camera and screen sharing up to 1440p at 60 frames, with noise removal on your own machine.
