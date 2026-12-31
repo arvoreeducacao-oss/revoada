@@ -1,9 +1,9 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { ChatCircle, DotsNine, DotsThree, Headphones, Microphone, MicrophoneSlash, MonitorArrowUp, PhoneDisconnect, VideoCamera } from "@phosphor-icons/react";
+import { ChatCircle, DotsNine, DotsThree, Headphones, MagnifyingGlass, Microphone, MicrophoneSlash, MonitorArrowUp, PhoneDisconnect, VideoCamera, type Icon } from "@phosphor-icons/react";
 import { listNames } from "@parrot/shared";
 import { Avatar } from "../components/Avatar";
 import { AnimatePresence } from "../components/Motion";
-import { appDrawsBar, phoneBar, useAppBar } from "../lib/app-bar";
+import { appDrawsBar, phoneBar, useAppBar, type AppBar } from "../lib/app-bar";
 import { deviceLabel, useDevices } from "../lib/devices";
 import { enterRoom } from "../lib/bubbles";
 import { hasExtension } from "../lib/extensions";
@@ -12,6 +12,7 @@ import { roomOccupancy } from "../lib/rooms";
 import { useAppState } from "../lib/store";
 import { canShareScreen, useVoiceState, voice } from "../lib/voice";
 import type { Music, Scene } from "./model";
+import { GlassBar, GlassRound } from "./glass-bar/GlassBar";
 import { MoreMenu, type MoreMenuProps } from "./MoreMenu";
 import { MusicNow } from "./Music";
 
@@ -160,47 +161,51 @@ export const PhoneCall = ({ scene, title, hint, live, clock, onOpen }: { scene: 
 
 type PhoneTab = "room" | "talks";
 
-interface PhoneTabsProps {
+const PLACES: Record<string, Icon> = { room: Headphones, talks: ChatCircle, more: DotsNine };
+
+const BorrowedBar = ({ bar, onChoose }: { bar: AppBar | null; onChoose: (id: string) => void }) => {
+  useAppBar(bar, onChoose);
+  return null;
+};
+
+const PageBar = ({ bar, moreOpen, onChoose }: { bar: AppBar; moreOpen: boolean; onChoose: (id: string) => void }) => {
+  const places = bar.items.map(({ id, label, badge }) => ({ id, label, badge, glyph: PLACES[id] ?? DotsNine, opened: id === "more" ? moreOpen : undefined }));
+  return (
+    <div className="rv-dock-row">
+      <GlassBar label="Revoada" places={places} active={bar.active} onPick={onChoose} />
+      <GlassRound label={bar.action.label} icon={<MagnifyingGlass {...ICON} />} onClick={() => onChoose(bar.action.id)} testId="bar-search" />
+    </div>
+  );
+};
+
+interface PhoneDockProps {
   scene: Scene;
+  music: Music | null;
   more: MoreControl;
   tab: PhoneTab;
   unread: number;
+  covered: boolean;
   onTab: (tab: PhoneTab) => void;
+  onMusic: () => void;
+  onSearch: () => void;
 }
 
-const PageTabs = ({ scene, more, tab, unread, onTab }: PhoneTabsProps) => (
-  <div className="rv-dock-row">
-    <nav className="rv-tabs rv-glass" aria-label="Revoada">
-      <button type="button" aria-current={tab === "room" ? "page" : undefined} onClick={() => onTab("room")} data-testid="tab-room"><Headphones {...ICON} />Sala</button>
-      <button type="button" aria-current={tab === "talks" ? "page" : undefined} onClick={() => onTab("talks")} data-testid="tab-talks">
-        <span className="rv-tab-icon"><ChatCircle {...ICON} />{unread > 0 && <span className="rv-badge">{unread > 99 ? "99+" : unread}</span>}</span>
-        Conversas
-      </button>
-      {scene.here && <button type="button" aria-haspopup="dialog" aria-expanded={more.open} onClick={more.onToggle} data-testid="tab-more"><DotsNine {...ICON} />Mais</button>}
-    </nav>
-    {!scene.here ? <EnterButton scene={scene} /> : tab === "room" && <MicButton />}
-  </div>
-);
-
-const AppTabs = ({ scene, more, tab, unread, covered, onTab, onSearch }: PhoneTabsProps & { covered: boolean; onSearch: () => void }) => {
+export const PhoneDock = ({ scene, music, more, tab, unread, covered, onTab, onMusic, onSearch }: PhoneDockProps) => {
+  const hasMusic = hasExtension(useAppState().extensions, "music");
   const { here } = scene;
-  useAppBar(covered ? null : phoneBar({ tab, here, unread }), (id) => {
+  const { open, onToggle, ...menu } = more;
+  const bar = phoneBar({ tab, here, unread });
+  const choose = (id: string) => {
     if (id === "talks" && tab === "talks") document.querySelector(".rv-rail-list")?.scrollTo({ top: 0, behavior: "smooth" });
     else if (id === "room" || id === "talks") onTab(id);
-    else if (id === "more") more.onToggle();
+    else if (id === "more") onToggle();
     else if (id === "search") onSearch();
-  });
-  if (!here) return <EnterButton scene={scene} />;
-  return tab === "room" ? <WideMicButton /> : null;
-};
-
-export const PhoneDock = ({ music, covered, onMusic, onSearch, ...tabs }: PhoneTabsProps & { music: Music | null; covered: boolean; onMusic: () => void; onSearch: () => void }) => {
-  const hasMusic = hasExtension(useAppState().extensions, "music");
-  const { open, onToggle, ...menu } = tabs.more;
+  };
   return (
     <footer className="rv-dock">
-      {hasMusic && tabs.tab === "room" && <div className="rv-dock-music rv-glass"><MusicNow music={music} open={false} inBubble={tabs.scene.inBubble} onOpen={onMusic} /></div>}
-      {appDrawsBar() ? <AppTabs {...tabs} covered={covered} onSearch={onSearch} /> : <PageTabs {...tabs} />}
+      {hasMusic && tab === "room" && <div className="rv-dock-music rv-glass"><MusicNow music={music} open={false} inBubble={scene.inBubble} onOpen={onMusic} /></div>}
+      {!here ? <EnterButton scene={scene} /> : tab === "room" && <WideMicButton />}
+      {appDrawsBar() ? <BorrowedBar bar={covered ? null : bar} onChoose={choose} /> : <PageBar bar={bar} moreOpen={open} onChoose={choose} />}
       <AnimatePresence>{open && <span className="rv-anchor"><MoreMenu key="more" phone {...menu} /></span>}</AnimatePresence>
     </footer>
   );

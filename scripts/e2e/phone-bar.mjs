@@ -60,13 +60,18 @@ const expect = (label, right, seen) => {
   console.log(`ok   ${label}`);
 };
 
+const closeSearch = async (page) => {
+  await page.locator("[data-testid=quick-switcher-input]:focus").waitFor();
+  await page.keyboard.press("Escape");
+};
+
 const selectionOf = (page, selector) => page.locator(selector).first().evaluate((element) => getComputedStyle(element).webkitUserSelect);
 
 try {
   const [app, web] = await Promise.all([open("nara", true), open("otto", false)]);
 
   await expectBar(app, "outside the room", "[room] talks (search)");
-  expect("the page draws no bar of its own", (await app.locator(".rv-tabs").count()) === 0);
+  expect("the page draws no bar of its own", (await app.locator(".glass-box").count()) === 0);
   const button = await app.getByTestId("join-voice").boundingBox();
   expect("the button to join is above the bar", button.y + button.height <= 844 - BAR_FOOT, button);
 
@@ -74,7 +79,7 @@ try {
   await expectBar(app, "in the talks", "room [talks] (search)");
   await app.evaluate(() => window.touchBar("search"));
   await expectBar(app, "with the search open", null);
-  await app.keyboard.press("Escape");
+  await closeSearch(app);
   await expectBar(app, "after the search", "room [talks] (search)");
   await app.locator("[data-testid^=channel-]").first().click();
   await expectBar(app, "with a channel open", null);
@@ -98,7 +103,7 @@ try {
   expect("the microphone takes the place of the button to join", micBox.y === button.y && micBox.height === button.height && micBox.width === button.width, { button, micBox });
   await app.evaluate(() => window.touchBar("search"));
   await expectBar(app, "with the search open inside the room", null);
-  await app.keyboard.press("Escape");
+  await closeSearch(app);
   await expectBar(app, "after the search inside the room", "[room] talks more (search)");
   expect("the round button leaves the microphone as it was", (await mic.textContent()) === "Desligar o microfone");
   await mic.tap();
@@ -122,12 +127,57 @@ try {
   const refused = await app.evaluate(() => window.barRefused);
   expect("the app refused no bar", refused.length === 0, refused);
 
-  expect("without the app the page draws its bar", await web.locator(".rv-tabs").isVisible());
-  await web.getByTestId("join-voice").click();
+  const places = () => web.locator(".glass-bar-row [data-testid^=tab-]").evaluateAll((all) => all.map((one) => (one.ariaCurrent === "page" ? `[${one.dataset.testid.slice(4)}]` : one.dataset.testid.slice(4))).join(" "));
+  const expectPlaces = async (label, wanted) => {
+    for (let attempt = 0; attempt < 50 && (await places()) !== wanted; attempt++) await web.waitForTimeout(100);
+    expect(`${label}: ${wanted}`, (await places()) === wanted, await places());
+  };
+  const lensRests = async (id) => {
+    const boxes = () => web.evaluate((place) => [".glass-bar-lens", `[data-testid=tab-${place}]`].map((selector) => document.querySelector(selector).getBoundingClientRect().x), id);
+    for (let attempt = 0; attempt < 30; attempt++) {
+      const [lens, place] = await boxes();
+      if (Math.abs(lens - place) < 1) return console.log(`ok   the lens rests on ${id}`);
+      await web.waitForTimeout(100);
+    }
+    throw new Error(`the lens is not on ${id}: ${await boxes()}`);
+  };
+  const middleOf = async (id) => {
+    const { x, y, width, height } = await web.getByTestId(id).boundingBox();
+    return [x + width / 2, y + height / 2];
+  };
+  await expectPlaces("without the app the page draws the same places", "[room] talks");
+  await lensRests("room");
+  const join = await web.getByTestId("join-voice").boundingBox();
+  const drawnBar = await web.locator(".glass-bar").boundingBox();
+  expect("the button to join is above the bar of the page", join.y + join.height <= drawnBar.y && drawnBar.y + drawnBar.height <= 844, { join, drawnBar });
+  await web.mouse.move(...(await middleOf("tab-room")));
+  await web.mouse.down();
+  await web.mouse.move(...(await middleOf("tab-talks")), { steps: 8 });
+  expect("the lens rises under the finger", await web.locator(".glass-bar-lens[data-up]").isVisible());
+  await web.mouse.up();
+  await expectPlaces("a drag chooses the talks", "room [talks]");
+  await lensRests("talks");
+  await web.getByTestId("tab-room").tap();
+  await expectPlaces("a tap goes back to the room", "[room] talks");
+  await web.getByTestId("tab-talks").focus();
+  await web.keyboard.press("Enter");
+  await expectPlaces("the keyboard chooses too", "room [talks]");
+  await web.getByTestId("tab-room").tap();
+  await web.getByTestId("bar-search").tap();
+  await closeSearch(web);
+  await web.locator("[role=dialog]").waitFor({ state: "detached" });
+  await web.getByTestId("join-voice").tap();
   await web.getByTestId("toggle-mic").waitFor();
-  await web.getByTestId("tab-more").click();
+  await expectPlaces("inside the room More comes in", "[room] talks more");
+  const pageMic = await web.getByTestId("toggle-mic").boundingBox();
+  expect("the microphone takes the place of the button to join in the page too", pageMic.y === join.y && pageMic.width === join.width, { join, pageMic });
+  await web.getByTestId("tab-more").tap();
   await web.getByTestId("more-menu").waitFor();
-  console.log("ok   without the app the bar of the page has the microphone and More");
+  await lensRests("more");
+  expect("the tap that opens More chooses nothing inside it", (await web.locator(".rv-more.panel-list").count()) === 1);
+  await web.touchscreen.tap(195, 60);
+  await web.getByTestId("more-menu").waitFor({ state: "detached" });
+  await lensRests("room");
 } finally {
   await browser.close();
 }

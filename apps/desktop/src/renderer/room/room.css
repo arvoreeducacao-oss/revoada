@@ -326,9 +326,9 @@ body { background: var(--rv-quiet); font: 450 15px/1.4 "Figtree Variable", Figtr
 .rv-text .message, .rv-text .composer { --msg-x: 24px; }
 .rv-text .composer { padding: 0 16px 16px; }
 
-.rv.phone { --left: 16px; --right: 16px; --bottom: 12px; --dock-foot: var(--safe-bottom); --dock-row: 74px; }
-.rv.phone.app-bar { --dock-foot: max(var(--app-bar-height), var(--tools-app-foot, 0px)); --dock-row: 56px; }
-.rv.phone.app-bar.talks-in-call { --dock-row: 0px; }
+.rv.phone { --left: 16px; --right: 16px; --bottom: 12px; --dock-foot: var(--safe-bottom); --dock-bar: 74px; --dock-action: 56px; --dock-row: calc(var(--dock-bar) + var(--dock-action)); }
+.rv.phone.app-bar { --dock-foot: max(var(--app-bar-height), var(--tools-app-foot, 0px)); --dock-bar: 0px; }
+.rv.phone.talks-in-call { --dock-action: 0px; }
 .rv.phone .rv-room { top: var(--safe-top); bottom: calc(var(--safe-bottom) + 12px); }
 .rv.phone.with-dock .rv-room { bottom: calc(var(--dock-foot) + var(--dock-row) + 94px); }
 .rv.phone .rv-head { height: 72px; }
@@ -386,21 +386,11 @@ body { background: var(--rv-quiet); font: 450 15px/1.4 "Figtree Variable", Figtr
 .rv-wide-mic.on { background: #fff; color: #17161a; }
 .theme-light .rv-wide-mic.on { background: #1f1d18; color: #fefefc; }
 .rv-wide-mic.off > svg { color: var(--rv-error-text); }
-.rv-dock-row { display: flex; align-items: center; gap: 10px; }
-.rv-dock-row .rv-round { width: 62px; height: 62px; }
-.rv-tabs { flex: 1; min-width: 0; height: 62px; padding: 4px; border-radius: 31px; display: flex; }
-.rv-tabs > button { flex: 1; min-width: 0; border-radius: 27px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 12px; font-weight: 500; color: var(--rv-ink2); }
-.rv-tabs > button[aria-current="page"] { background: var(--rv-hover); color: var(--rv-ink); font-weight: 600; }
-.rv-tab-icon { position: relative; display: block; height: 24px; }
-.rv-tab-icon .rv-badge { position: absolute; left: 14px; top: -6px; min-width: 18px; height: 18px; padding: 0 5px; }
+.rv-dock-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .rv.phone .bar-menu.rv-more { position: fixed; left: 0; right: 0; bottom: 0; width: auto; max-width: none; max-height: 82vh; padding: 12px 8px calc(var(--safe-bottom) + 12px); border-radius: 22px 22px 0 0; box-shadow: 0 0 0 100vmax rgb(0 0 0 / .56); }
 .rv.phone > .toast { top: calc(var(--safe-top) + 80px); max-width: calc(100% - 32px); z-index: var(--layer-toast); }
 .rv.phone .soundboard { left: 50%; width: calc(100% - 16px); bottom: calc(var(--safe-bottom) + 12px); z-index: calc(var(--layer-menu) - 1); }
 
-@media (max-width: 359px) {
-  .rv-dock-row > .rv-btn.large { padding: 0 18px; }
-  .rv-dock-row > .rv-btn.large > svg { display: none; }
-}
 @media (max-width: 1179px) and (min-width: 768px) {
   .rv:not(.phone).with-side { --right: 24px; }
   .rv:not(.phone).with-side .rv-text { right: 10px; }
