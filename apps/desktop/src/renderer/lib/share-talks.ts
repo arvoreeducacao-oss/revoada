@@ -17,11 +17,11 @@ interface PhoneAppHost {
 
 const RECENTS_MESSAGE = "tools-app-recents";
 
-export const recentTalks = (talks: ShareTalk[], messages: Record<string, Pick<Message, "createdAt">[]>): RecentTalk[] =>
+export const recentTalks = (talks: ShareTalk[], latest: Record<string, Pick<Message, "createdAt">>): RecentTalk[] =>
   talks
     .filter(({ channel }) => !channel.bubble)
     .map(({ channel, name }) => {
-      const last = messages[channel.id]?.at(-1);
+      const last = latest[channel.id];
       return { id: channel.id, title: name, ...(last ? { at: Date.parse(last.createdAt) } : {}) };
     });
 

@@ -26,13 +26,13 @@ const useTalks = (): ShareTalk[] => {
 };
 
 export const ShareHost = () => {
-  const { messages } = useAppState();
+  const { latest } = useAppState();
   const { content, channelId } = useSharedContent();
   const talks = useTalks();
   const shared = content !== null;
   const arrived = shared && content !== "arriving";
 
-  useEffect(() => tellRecents(recentTalks(talks, messages)), [talks, messages]);
+  useEffect(() => tellRecents(recentTalks(talks, latest)), [talks, latest]);
 
   useEffect(() => {
     if (!shared || !channelId) return;

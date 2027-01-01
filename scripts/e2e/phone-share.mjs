@@ -66,6 +66,9 @@ try {
   await talks.first().tap();
   await page.locator("[data-testid=attachment-pending].done").waitFor();
   console.log("ok   the talk of the room takes it too");
+  await composer.press("Enter");
+  await page.getByTestId("attachment-pending").waitFor({ state: "detached" });
+  await page.getByTestId("share-picker").waitFor({ state: "detached" });
 
   const known = await page.evaluate(() => window.recentTalks);
   const other = known.findLast((talk) => talk.id !== known[0].id);

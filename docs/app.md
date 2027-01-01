@@ -143,7 +143,7 @@ A phone app that opens Revoada in a page of its own can hand over what the perso
 
 - The app opens the address with `#share` at the end, or `#share=` and a mark of its own, so that two shares in a row are two addresses. Changing only the end keeps the page, so a call goes on.
 - With `&to=<id of the conversation>` after it, as in `#share=7&to=general`, what was shared goes straight to the composer of that conversation. If the person does not have it, Revoada asks which one.
-- The page tells the app which conversations there are with `{"type":"tools-app-recents","items":[{"id","title","at"}]}`. `at` is the time of the last message, in milliseconds, when the page knows it. Bubbles stay out, because they end. After a sign-out the list is empty.
+- The page tells the app which conversations there are with `{"type":"tools-app-recents","items":[{"id","title","at"}]}`. `at` is the time of the last message, in milliseconds, when there is one. Bubbles stay out, because they end. After a sign-out the list is empty.
 - The page posts `{"type":"tools-app-share-ready"}` to `window.ReactNativeWebView` after the sign-in, and the app answers with the event `toolsappshared`, one part at a time in `detail`: `{kind:"text",text}`, `{kind:"file",name,mime}`, `{kind:"chunk",base64}` for the file before it, and `{kind:"end"}`.
 - The limits are the ones of the composer: type, size and number of files in a message.
 

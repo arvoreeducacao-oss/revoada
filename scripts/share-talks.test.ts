@@ -6,8 +6,8 @@ const talk = (id: string, more: Partial<ShareTalk["channel"]> = {}): ShareTalk =
 
 test("the app hears the conversations that stay, with the time of the last message it knows", () => {
   const bubble = { bubble: {} } as Partial<ShareTalk["channel"]>;
-  const messages = { general: [{ createdAt: "2027-01-04T10:00:00.000Z" }, { createdAt: "2027-01-04T10:05:00.000Z" }], ideas: [] };
-  assert.deepEqual(recentTalks([talk("room", { kind: "voice" }), talk("general"), talk("ideas"), talk("corner", { kind: "voice", ...bubble })], messages), [
+  const latest = { general: { createdAt: "2027-01-04T10:05:00.000Z" } };
+  assert.deepEqual(recentTalks([talk("room", { kind: "voice" }), talk("general"), talk("ideas"), talk("corner", { kind: "voice", ...bubble })], latest), [
     { id: "room", title: "room" },
     { id: "general", title: "general", at: Date.parse("2027-01-04T10:05:00.000Z") },
     { id: "ideas", title: "ideas" },
