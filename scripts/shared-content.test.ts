@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { ATTACHMENT_MAX_BYTES, ATTACHMENTS_PER_MESSAGE } from "../packages/shared/src/index.ts";
-import { receiveShared, type SharedContent } from "../apps/desktop/src/renderer/lib/shared-content.ts";
+import { receiveShared, talkAskedIn, type SharedContent } from "../apps/desktop/src/renderer/lib/shared-content.ts";
 
 const phoneApp = () => {
   const posted: string[] = [];
@@ -65,4 +65,10 @@ test("does nothing outside a phone app", () => {
   const heard: unknown[] = [];
   receiveShared((content) => heard.push(content), new EventTarget())();
   assert.deepEqual(heard, []);
+});
+
+test("the address can name the conversation", () => {
+  assert.equal(talkAskedIn("#share=7&to=general"), "general");
+  assert.equal(talkAskedIn("#share&to=general"), "general");
+  assert.deepEqual(["#share", "#share=7", "#share=7&to=", "#channel=general&to=news", ""].map(talkAskedIn), [null, null, null, null, null]);
 });

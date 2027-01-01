@@ -142,10 +142,12 @@ The places are in `lib/app-bar.ts`, the bar of the page is in `room/glass-bar`, 
 A phone app that opens Revoada in a page of its own can hand over what the person shared from another app. Revoada asks for which conversation, and puts the text and the files in its composer. The person adds a message and sends it, so nothing goes out by itself.
 
 - The app opens the address with `#share` at the end, or `#share=` and a mark of its own, so that two shares in a row are two addresses. Changing only the end keeps the page, so a call goes on.
+- With `&to=<id of the conversation>` after it, as in `#share=7&to=general`, what was shared goes straight to the composer of that conversation. If the person does not have it, Revoada asks which one.
+- The page tells the app which conversations there are with `{"type":"tools-app-recents","items":[{"id","title","at"}]}`. `at` is the time of the last message, in milliseconds, when the page knows it. Bubbles stay out, because they end. After a sign-out the list is empty.
 - The page posts `{"type":"tools-app-share-ready"}` to `window.ReactNativeWebView` after the sign-in, and the app answers with the event `toolsappshared`, one part at a time in `detail`: `{kind:"text",text}`, `{kind:"file",name,mime}`, `{kind:"chunk",base64}` for the file before it, and `{kind:"end"}`.
 - The limits are the ones of the composer: type, size and number of files in a message.
 
-The code is in `lib/shared-content.ts` and `components/SharePicker.tsx`, and the tests are `scripts/shared-content.test.ts` and `node scripts/e2e/phone-share.mjs`.
+The code is in `lib/shared-content.ts`, `lib/share-talks.ts` and `components/ShareHost.tsx`, and the tests are `scripts/shared-content.test.ts`, `scripts/share-talks.test.ts` and `node scripts/e2e/phone-share.mjs`.
 
 ## The call in sight outside Revoada
 
