@@ -67,6 +67,14 @@ try {
   await page.evaluate(() => window.finishShare());
   await page.getByRole("button", { name: "Cancelar" }).tap();
   await page.getByTestId("share-picker").waitFor({ state: "detached" });
+  console.log("ok   the person can give up");
+
+  await share();
+  await page.getByRole("button", { name: "Cancelar" }).tap();
+  await page.getByTestId("share-picker").waitFor({ state: "detached" });
+  await page.evaluate(() => window.finishShare());
+  await page.waitForTimeout(300);
+  expect("giving up while the file arrives does not open the question again", (await page.getByTestId("share-picker").count()) === 0);
   expect("the address keeps no mark of the share", (await page.evaluate(() => window.location.hash)) === "");
 } finally {
   await browser.close();

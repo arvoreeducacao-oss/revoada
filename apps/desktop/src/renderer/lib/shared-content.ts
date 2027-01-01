@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { ATTACHMENTS_PER_MESSAGE, attachmentMaxBytes } from "@parrot/shared";
 
 type SharedPart = { kind: "text"; text: string } | { kind: "file"; name: string; mime: string } | { kind: "chunk"; base64: string } | { kind: "end" };
 
@@ -24,6 +25,7 @@ const SHARED_EVENT = "toolsappshared";
 const NOTHING: Share = { content: null, channelId: null };
 
 let share = NOTHING;
+let stopReceiving = () => {};
 const listeners = new Set<() => void>();
 
 const set = (next: Share) => {
@@ -41,7 +43,10 @@ const subscribe = (listener: () => void) => {
 export const sharedContent = {
   get: () => share,
   sendTo: (channelId: string) => set({ ...share, channelId }),
-  clear: () => set(NOTHING),
+  clear: () => {
+    stopReceiving();
+    set(NOTHING);
+  },
 };
 
 export const useSharedContent = () => useSyncExternalStore(subscribe, sharedContent.get);
@@ -52,13 +57,21 @@ export const receiveShared = (onChange: (content: Arrival) => void, host: PhoneA
   const app = host.ReactNativeWebView;
   if (!app) return () => undefined;
   const texts: string[] = [];
-  const files: { name: string; mime: string; pieces: ReturnType<typeof bytesOf>[] }[] = [];
+  const files: { name: string; mime: string; size: number; room: number; pieces: ReturnType<typeof bytesOf>[] }[] = [];
+  const addFile = (name: string, mime: string) => files.push({ name, mime, size: 0, room: files.length < ATTACHMENTS_PER_MESSAGE ? attachmentMaxBytes(mime) : 0, pieces: [] });
+  const addPiece = (base64: string) => {
+    const file = files.at(-1);
+    if (!file || file.size > file.room) return;
+    const piece = bytesOf(base64);
+    file.size += piece.byteLength;
+    file.pieces.push(piece);
+  };
   let started = false;
   const hear = (event: Event) => {
     const part = (event as CustomEvent<SharedPart | undefined>).detail;
     if (part?.kind === "text") texts.push(part.text);
-    if (part?.kind === "file") files.push({ name: part.name, mime: part.mime, pieces: [] });
-    if (part?.kind === "chunk") files.at(-1)?.pieces.push(bytesOf(part.base64));
+    if (part?.kind === "file") addFile(part.name, part.mime);
+    if (part?.kind === "chunk") addPiece(part.base64);
     if (part?.kind === "end") {
       stop();
       const content = { text: texts.join("\n\n"), files: files.map(({ name, mime, pieces }) => new File(pieces, name, { type: mime })) };
@@ -75,17 +88,16 @@ export const receiveShared = (onChange: (content: Arrival) => void, host: PhoneA
 };
 
 export const watchShares = () => {
-  let stop = () => {};
   const look = () => {
     if (window.location.hash !== SHARE_HASH) return;
     window.history.replaceState(null, "", window.location.pathname + window.location.search);
-    stop();
-    stop = receiveShared((content) => set({ content, channelId: null }));
+    stopReceiving();
+    stopReceiving = receiveShared((content) => set({ content, channelId: null }));
   };
   look();
   window.addEventListener("hashchange", look);
   return () => {
-    stop();
+    stopReceiving();
     window.removeEventListener("hashchange", look);
   };
 };
