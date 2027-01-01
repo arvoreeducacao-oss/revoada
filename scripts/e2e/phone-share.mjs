@@ -35,10 +35,12 @@ try {
   await page.goto(`${BASE}/auth/dev?email=iris.e2e@example.com&client=web`);
   await page.getByTestId("join-voice").waitFor();
 
+  let shares = 0;
   const share = async () => {
-    await page.evaluate(() => {
-      window.location.hash = "#share";
-    });
+    shares += 1;
+    await page.evaluate((mark) => {
+      window.location.hash = mark;
+    }, shares === 1 ? "#share" : `#share=${shares}`);
     await page.getByTestId("share-picker").waitFor();
   };
   const talks = page.locator("[data-testid^=share-to-]");

@@ -19,7 +19,7 @@ interface PhoneAppHost extends EventTarget {
   ReactNativeWebView?: { postMessage: (message: string) => void };
 }
 
-const SHARE_HASH = "#share";
+const SHARE_HASH = /^#share(=|$)/;
 const READY_MESSAGE = "tools-app-share-ready";
 const SHARED_EVENT = "toolsappshared";
 const NOTHING: Share = { content: null, channelId: null };
@@ -89,7 +89,7 @@ export const receiveShared = (onChange: (content: Arrival) => void, host: PhoneA
 
 export const watchShares = () => {
   const look = () => {
-    if (window.location.hash !== SHARE_HASH) return;
+    if (!SHARE_HASH.test(window.location.hash)) return;
     window.history.replaceState(null, "", window.location.pathname + window.location.search);
     stopReceiving();
     stopReceiving = receiveShared((content) => set({ content, channelId: null }));
