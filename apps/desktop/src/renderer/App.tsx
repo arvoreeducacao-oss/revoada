@@ -2,10 +2,12 @@ import { useEffect, useState } from "react";
 import { useAppState, setState } from "./lib/store";
 import { connectSocket, login, openChannel, parseDeepLinkToken, storage } from "./lib/api";
 import { openLinkedChannel, watchChannelLinks } from "./lib/channel-link";
+import { useSharedContent, watchShares } from "./lib/shared-content";
 import { useVoiceState, voice } from "./lib/voice";
 import { preloadSounds } from "./lib/sounds";
 import { playScheduledSound } from "./lib/soundboard";
 import { ScreenPicker } from "./components/ScreenPicker";
+import { SharePicker } from "./components/SharePicker";
 import { Settings, type SettingsTab } from "./components/Settings";
 import { useCommands } from "./lib/keys";
 import { applyShortcuts } from "./lib/shortcuts";
@@ -40,6 +42,7 @@ export const App = () => {
   const [permissionWarning, setPermissionWarning] = useState(false);
   const installHint = useInstallHint();
   const phone = usePhone();
+  const shared = useSharedContent();
   const [switcherOpen, setSwitcherOpen] = useState(false);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -159,6 +162,7 @@ export const App = () => {
 
   useEffect(watchChannelLinks, []);
   useEffect(openLinkedChannel, [app.phase]);
+  useEffect(() => (app.phase === "ready" ? watchShares() : undefined), [app.phase]);
 
   useEffect(() => {
     if (app.phase !== "ready" || installHint === "none") return;
@@ -235,6 +239,7 @@ export const App = () => {
         </Backdrop>
       )}
       {switcherOpen && <QuickSwitcher key="switcher" onClose={() => setSwitcherOpen(false)} />}
+      {shared.content && !shared.channelId && <SharePicker key="share" />}
       </AnimatePresence>
       <ProfileCardHost onEditProfile={() => setSettingsTab("profile")} />
       <NoticeBar />

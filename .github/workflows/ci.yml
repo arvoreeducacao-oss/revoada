@@ -46,5 +46,7 @@ jobs:
         run: node scripts/e2e/room.mjs
       - name: A phone app lends its bar, and the page draws its own without it
         run: node scripts/e2e/phone-bar.mjs
+      - name: A phone app shares a picture into a conversation
+        run: node scripts/e2e/phone-share.mjs
       - if: failure()
         run: docker compose logs --tail 200
