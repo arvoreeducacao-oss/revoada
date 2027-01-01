@@ -19,7 +19,7 @@ interface PhoneAppHost extends EventTarget {
   ReactNativeWebView?: { postMessage: (message: string) => void };
 }
 
-const SHARE_HASH = /^#share(=|$)/;
+const SHARE_HASH = /^#share(=|&|$)/;
 const READY_MESSAGE = "tools-app-share-ready";
 const SHARED_EVENT = "toolsappshared";
 const NOTHING: Share = { content: null, channelId: null };
@@ -43,6 +43,7 @@ const subscribe = (listener: () => void) => {
 export const sharedContent = {
   get: () => share,
   sendTo: (channelId: string) => set({ ...share, channelId }),
+  askWhere: () => set({ ...share, channelId: null }),
   clear: () => {
     stopReceiving();
     set(NOTHING);
@@ -87,12 +88,15 @@ export const receiveShared = (onChange: (content: Arrival) => void, host: PhoneA
   return stop;
 };
 
+export const talkAskedIn = (hash: string) => (SHARE_HASH.test(hash) ? new URLSearchParams(hash.slice(1)).get("to") || null : null);
+
 export const watchShares = () => {
   const look = () => {
     if (!SHARE_HASH.test(window.location.hash)) return;
+    const channelId = talkAskedIn(window.location.hash);
     window.history.replaceState(null, "", window.location.pathname + window.location.search);
     stopReceiving();
-    stopReceiving = receiveShared((content) => set({ content, channelId: null }));
+    stopReceiving = receiveShared((content) => set({ content, channelId: content ? channelId : null }));
   };
   look();
   window.addEventListener("hashchange", look);

@@ -8,7 +8,9 @@ const lendShare = (picture) => {
   const give = (detail) => window.dispatchEvent(new CustomEvent("toolsappshared", { detail }));
   window.ReactNativeWebView = {
     postMessage: (message) => {
-      if (JSON.parse(message).type !== "tools-app-share-ready") return;
+      const said = JSON.parse(message);
+      if (said.type === "tools-app-recents") window.recentTalks = said.items;
+      if (said.type !== "tools-app-share-ready") return;
       give({ kind: "text", text: "from the other app" });
       give({ kind: "file", name: "picture.png", mime: "image/png" });
       window.finishShare = () => {
@@ -64,6 +66,25 @@ try {
   await talks.first().tap();
   await page.locator("[data-testid=attachment-pending].done").waitFor();
   console.log("ok   the talk of the room takes it too");
+  await composer.press("Enter");
+  await page.getByTestId("attachment-pending").waitFor({ state: "detached" });
+  await page.getByTestId("share-picker").waitFor({ state: "detached" });
+
+  const known = await page.evaluate(() => window.recentTalks);
+  const other = known.findLast((talk) => talk.id !== known[0].id);
+  expect("the app hears which conversations there are", Boolean(other?.title), known);
+  await page.evaluate((id) => { window.location.hash = `#share=known&to=${id}`; }, other.id);
+  await page.waitForFunction(() => window.location.hash === "");
+  await page.evaluate(() => window.finishShare());
+  await page.locator("[data-testid=attachment-pending].done").waitFor();
+  expect("a conversation the app names takes it without a question", (await page.getByTestId("share-picker").count()) === 0);
+  expect("the text waits there", (await composer.inputValue()) === "from the other app", await composer.inputValue());
+
+  await page.evaluate(() => { window.location.hash = "#share=gone&to=gone"; });
+  await page.getByTestId("share-picker").waitFor();
+  console.log("ok   a conversation that is gone becomes the question");
+  await page.getByRole("button", { name: "Cancelar" }).tap();
+  await page.getByTestId("share-picker").waitFor({ state: "detached" });
 
   await share();
   await page.evaluate(() => window.finishShare());
