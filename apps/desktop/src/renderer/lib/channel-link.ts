@@ -1,4 +1,4 @@
-import { channelIdFromHash } from "@parrot/shared";
+import { channelIdFromHash, type Channel } from "@parrot/shared";
 import { markChannelSeen, openChannel } from "./api";
 import { getState, setState } from "./store";
 
@@ -10,16 +10,19 @@ const takeFromAddress = () => {
 
 let pending = takeFromAddress();
 
+export const openTalk = (channel: Channel) => {
+  openChannel(channel.id).catch(() => undefined);
+  if (channel.kind !== "voice") return;
+  markChannelSeen(channel.id);
+  setState({ voiceChatOpen: true });
+};
+
 export const openLinkedChannel = () => {
   const { phase, channels } = getState();
   if (!pending || phase !== "ready") return;
   const channel = channels.find((c) => c.id === pending);
   pending = null;
-  if (!channel) return;
-  openChannel(channel.id).catch(() => undefined);
-  if (channel.kind !== "voice") return;
-  markChannelSeen(channel.id);
-  setState({ voiceChatOpen: true });
+  if (channel) openTalk(channel);
 };
 
 export const watchChannelLinks = () => {

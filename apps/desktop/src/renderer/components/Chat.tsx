@@ -19,6 +19,7 @@ import { decodeMentions, encodeMentions, isEmojiOnly, mentionsUser, renderMarkup
 import { MentionPicker, findMentionQuery, type MentionQuery } from "./MentionPicker";
 import { AttachmentList, PendingAttachments, type PendingAttachment } from "./Attachments";
 import { askIfBack } from "../lib/custom-status";
+import { sharedContent, useSharedContent } from "../lib/shared-content";
 
 const timeFormat = new Intl.DateTimeFormat("pt-BR", { hour: "2-digit", minute: "2-digit" });
 const dayFormat = new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "long", year: "numeric" });
@@ -141,6 +142,14 @@ export const Chat = memo(function Chat({ channel, placeholder }: { channel: Chan
     fresh.forEach((item, index) => upload(item.id, accepted[index]!));
     textareaRef.current?.focus();
   };
+  const share = useSharedContent();
+  const shared = share.channelId === channel.id && share.content !== "arriving" ? share.content : null;
+  useEffect(() => {
+    if (!shared) return;
+    sharedContent.clear();
+    if (shared.text) setDraft((current) => [current, shared.text].filter(Boolean).join("\n"));
+    addFiles(shared.files);
+  }, [shared]);
   const [mentionIndex, setMentionIndex] = useState(0);
   const mentionCandidates = mention ? (mention.kind === "user" ? Object.keys(users).length : channels.filter((c) => c.kind === "text").length) : 0;
   const pickMention = (insert: string) => {

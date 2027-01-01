@@ -15,6 +15,7 @@ import { keyProps, useCommands } from "../lib/keys";
 import { decodeMentions } from "../lib/markup";
 import { NEWS_VIEW } from "../lib/news";
 import { showNotice } from "../lib/rooms";
+import { useSharedContent } from "../lib/shared-content";
 import { setState, useAppState } from "../lib/store";
 import { storeGames, useRoomGame, useStoreGames, waitsForMe } from "../lib/store-games/store";
 import { useVoiceState, voice } from "../lib/voice";
@@ -135,6 +136,15 @@ export const RoomShell = ({ platform, board, settingsOpen, onCloseSettings, onOp
   const talkBehind = useRef(false);
   const centreRef = useRef<HTMLDivElement>(null);
   const pickByKeys = useRef(false);
+
+  const sharedTo = useSharedContent().channelId;
+  useEffect(() => {
+    if (!sharedTo) return;
+    onCloseSettings();
+    gameStore.close();
+    setAside(null);
+    setListOpen(false);
+  }, [sharedTo]);
 
   const roomSide: RoomSide | null = aside ?? (app.voiceChatOpen ? "talk" : null);
   const showSide = (tab: RoomSide | null) => {
